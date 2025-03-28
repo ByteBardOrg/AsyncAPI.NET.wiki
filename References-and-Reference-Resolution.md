@@ -89,6 +89,10 @@ We can see the dereferencing in action using the following test
  Assert.AreEqual("#/components/servers/myServer", ((AsyncApiServerReference)resolvedReference).Reference.Reference);
 ```
 
+As you'll notice form the first Assertion, the consumer does not have to care (much), whether its a reference or not as we dereference the resolved reference directly (even for multiple levels of references).
+However, in some cases (where a reference is not required) it might be nice to check whether it is a reference, and whether it has been resolved or not.
+Particularly with external references, if they arent resolved, due to error or otherwise you might hit some null refs.
+
 # Reference Resolution
 **Reference resolution only happens when deserializing from a specification.**
 
