@@ -3,7 +3,7 @@ AsyncAPI.Net supports 2 types of message payloads
 1. [Schema Object](https://v2.asyncapi.com/docs/reference/specification/v2.6.0#schemaObject)  
 2. [Avro 1.9.0](https://avro.apache.org/docs/1.9.0/spec.html#schemas)  
 
-The payload types are `AsyncApiJsonSchema` and `AsyncApiAvroSchema` respectively.
+The payload types are `AsyncApiJsonSchema` and `AsyncApiAvroSchema` respectively.  
 note that `AsyncApiJsonSchema` is implicitly convertable to `AsyncMultiFormatSchema`.
 
 JsonSchema
