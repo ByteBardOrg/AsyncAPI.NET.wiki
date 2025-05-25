@@ -9,7 +9,7 @@ examples of this is
 * Channelkey - as this used to be the address, the key is now 'normalized' when downgrading.
 * Operationkey - taken either from OperationId or put as 'anonymous-operation-{int}'.
 * OperationId - this is not kept around when downgrading, even if the original V2 spec had it.
-* Messages - these are reflowed completely as they sit elsewhere in the heirachy in V3.
+* Messages - When downgrading only the first found is picked.
 * References - Some references are reflowed or resolved during downgrading.
 
 
