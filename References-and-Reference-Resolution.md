@@ -45,7 +45,8 @@ components:
       protocol: 
 ```
 
-References created programmatically are NOT resolved automatically, meaning that dereferencing will not work here.
+References created programmatically are NOT resolved until (de)serialization, meaning that de-referencing will not work.
+De-referencering only works on documents coming from a reader.
 
 We can see the dereferencing in action using the following test
 ```csharp
