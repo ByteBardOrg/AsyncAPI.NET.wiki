@@ -9,43 +9,43 @@ note that `AsyncApiJsonSchema` is implicitly convertable to `AsyncMultiFormatSch
 JsonSchema
 ===
 ```csharp
-new AsyncApiSchema()
+new AsyncApiJsonSchema()
 {
     Title = "title1",
-    AllOf = new List<AsyncApiSchema>
+    AllOf = new List<AsyncApiJsonSchema>
     {
-        new AsyncApiSchema
+        new AsyncApiJsonSchema
         {
             Title = "title2",
-            Properties = new Dictionary<string, AsyncApiSchema>
+            Properties = new Dictionary<string, AsyncApiJsonSchema>
             {
-                ["property1"] = new AsyncApiSchema
+                ["property1"] = new AsyncApiJsonSchema
                 {
                     Type = SchemaType.Integer,
                 },
-                ["property2"] = new AsyncApiSchema
+                ["property2"] = new AsyncApiJsonSchema
                 {
                     Type = SchemaType.String,
                     MaxLength = 15,
                 },
             },
         },
-        new AsyncApiSchema
+        new AsyncApiJsonSchema
         {
             Title = "title3",
-            Properties = new Dictionary<string, AsyncApiSchema>
+            Properties = new Dictionary<string, AsyncApiJsonSchema>
             {
-                ["property3"] = new AsyncApiSchema
+                ["property3"] = new AsyncApiJsonSchema
                 {
-                    Properties = new Dictionary<string, AsyncApiSchema>
+                    Properties = new Dictionary<string, AsyncApiJsonSchema>
                     {
-                        ["property4"] = new AsyncApiSchema
+                        ["property4"] = new AsyncApiJsonSchema
                         {
                             Type = SchemaType.Boolean ,
                         },
                     },
                 },
-                ["property5"] = new AsyncApiSchema
+                ["property5"] = new AsyncApiJsonSchema
                 {
                     Type = SchemaType.String,
                     MinLength = 2,
