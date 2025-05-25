@@ -6,33 +6,91 @@ Getting started
 ```csharp
 var myFirstAsyncApi = new AsyncApiDocument
 {
-  Info = new AsyncApiInfo
-  {
-    Title = "my first asyncapi"
-  },
-  Channels = new Dictionary<string, AsyncApiChannel>
-  {
+    Info = new AsyncApiInfo
     {
-	"users", new AsyncApiChannel
-	{
-	    Subscribe = new AsyncApiOperation
-	    {
-		OperationId = "users",
-		Description = "my users channel"
-	    }
-	}
-    }
-  }
+        Title = "my first asyncapi",
+        Version = "1.0.0",
+    },
+    Channels = new Dictionary<string, AsyncApiChannel>
+    {
+        {
+            "UserSignup", new AsyncApiChannel
+            {
+                Address = "user/signedUp",
+                Messages = new Dictionary<string, AsyncApiMessage>()
+                {
+                    {
+                        "UserMessage", new AsyncApiMessage
+                        {
+                            Payload = new AsyncApiJsonSchema()
+                            {
+                                Type = SchemaType.Object,
+                                Properties = new Dictionary<string, AsyncApiJsonSchema>()
+                                {
+                                    {
+                                        "displayName", new AsyncApiJsonSchema()
+                                        {
+                                            Type = SchemaType.String,
+                                            Description = "Name of the user",
+                                        }
+                                    },
+                                },
+                            },
+                        }
+                    },
+                },
+            }
+        },
+    },
+    Operations = new Dictionary<string, AsyncApiOperation>()
+    {
+        {
+            "ConsumerUserSignups", new AsyncApiOperation
+            {
+                Action = AsyncApiAction.Receive,
+                Channel = new AsyncApiChannelReference("#/channels/UserSignup"),
+            }
+        },
+    },
 };
-var yaml = myFirstAsyncApi.SerializeAsYaml(AsyncApiVersion.AsyncApi2_0);
-//asyncapi: '2.6.0'
-//  info:
-//    title: my first asyncapi
-//  channels:
-//    users:
-//      subscribe:
-//        operationId: users
-//        description: my users channel
+var yamlV2 = myFirstAsyncApi.SerializeAsYaml(AsyncApiVersion.AsyncApi2_0);
+// asyncapi: 2.6.0
+// info:
+//   title: my first asyncapi
+//   version: 1.0.0
+// channels:
+//   user/signedUp:
+//     publish:
+//       message:
+//         payload:
+//           type: object
+//           properties:
+//             displayName:
+//               type: string
+//               description: Name of the user
+
+var yamlV3 = myFirstAsyncApi.SerializeAsYaml(AsyncApiVersion.AsyncApi3_0);
+// asyncapi: 3.0.0
+// info:
+//   title: my first asyncapi
+//   version: 1.0.0
+// channels:
+//   UserSignup:
+//     address: user/signedUp
+//     messages:
+//       UserMessage:
+//         payload:
+//           type: object
+//           properties:
+//             displayName:
+//               type: string
+//               description: Name of the user
+// operations:
+//   ConsumerUserSignups:
+//     action: receive
+//     channel:
+//       $ref: '#/channels/UserSignup'
+// components: { }
 ```
 
 Reading
