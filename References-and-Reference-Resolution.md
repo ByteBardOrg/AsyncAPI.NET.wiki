@@ -70,7 +70,7 @@ We can see the dereferencing in action using the following test
                  "myServer", new AsyncApiServer
                  {
                      Host = "example.com",
-                    Protocol = "https",
+                     Protocol = "https",
                  }
              },
          },
@@ -86,7 +86,7 @@ We can see the dereferencing in action using the following test
  var resolvedReference = doc.Servers.First().Value;
  
  // Dereferencing due to reference resolution happening during deserialization.
- Assert.AreEqual("https://example.com", resolvedReference.Url);
+ Assert.AreEqual("example.com", resolvedReference.Host);
  Assert.AreEqual(true, resolvedReference is AsyncApiServerReference);
  Assert.AreEqual(false, ((AsyncApiServerReference)resolvedReference).UnresolvedReference);
  Assert.AreEqual("#/components/servers/myServer", ((AsyncApiServerReference)resolvedReference).Reference.Reference);
