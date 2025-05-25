@@ -20,8 +20,9 @@ var document = new AsyncApiDocument
         {
             {
                 "myServer", new AsyncApiServer
-                {
-                    Url = "https://example.com",
+                { 
+                    Host = "example.com",
+                    Protocol = "https",
                 }
             },
         },
