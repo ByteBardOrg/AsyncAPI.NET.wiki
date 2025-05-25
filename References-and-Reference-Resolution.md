@@ -69,15 +69,16 @@ We can see the dereferencing in action using the following test
              {
                  "myServer", new AsyncApiServer
                  {
-                     Url = "https://example.com",
+                     Host = "example.com",
+                    Protocol = "https",
                  }
              },
          },
      },
  };
 
- // Serialize to yaml v2.6
- var yaml = document.SerializeAsYaml(AsyncApiVersion.AsyncApi2_0);
+ // Serialize to yaml v3
+ var yaml = document.SerializeAsYaml(AsyncApiVersion.AsyncApi3_0);
 
  // deserialize (like we would with ingress specifications)
  var doc = new AsyncApiStringReader().Read(yaml, out var diagnostics);
