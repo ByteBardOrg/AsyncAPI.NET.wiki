@@ -68,10 +68,10 @@ The above will deserialize the binding correctly.
 
 There are 4 types of bindings and thus 4 abstract classes that can be implemented;
 
-    1. `ServerBinding<T>`
-    2. `ChannelBinding<T>`
-    3. `OperationBinding<T>`
-    4. `MessageBinding<T>`
+1. `ServerBinding<T>`
+2. `ChannelBinding<T>`
+3. `OperationBinding<T>`
+4. `MessageBinding<T>`
 
 `T` must be the same type as the class that implements it.
 
