@@ -7,9 +7,9 @@ To use any of the AsyncApiReaders, you first need to create an instance.
 
 There are 3 types of readers, which all have the same API
 
-    1. `AsyncApiStringReader`
-    2. `AsyncApiStreamReader`
-    3. `AsyncApiTextReader`
+1. `AsyncApiStringReader`
+2. `AsyncApiStreamReader`
+3. `AsyncApiTextReader`
 
 To use any of the AsyncApiReaders, you first need to create an instance.
 ```csharp
