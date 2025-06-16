@@ -190,7 +190,7 @@ var reader = new AsyncApiStringReader(settings);
 There are a few moving parts that needs to align.
 Mainly you will need a model to hold the values and the parser itself.
 ## The model
-Note: If you don't need to serialize the model (meaning only read, and not write it), you dont have to implement the `SerializeV` methods.
+**_Note: If you don't need to serialize the model (meaning only read, and not write it), you dont have to implement the `SerializeV` methods._**  
 The typed nature of AsyncAPI.NET us what sets it apart, so ofcourse you need to implement a model to hold the values.
 
 The following is an excerpt from the JSONSchema implementation.
