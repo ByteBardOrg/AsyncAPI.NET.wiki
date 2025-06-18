@@ -355,4 +355,6 @@ public IEnumerable<string> SupportedFormats => new List<string>
 ```
 
 And that is all you need to implement a custom schema parser.
+You can check out a full example in the following Unit Test
+https://github.com/ByteBardOrg/AsyncAPI.NET/blob/vnext/test/ByteBard.AsyncAPI.Tests/Models/CustomSchema_Should.cs
 
