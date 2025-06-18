@@ -334,7 +334,7 @@ public IAsyncApiSchema LoadSchema(ParseNode node)
     // map each propery against the fixedFieldMap
     foreach (var property in mapNode)
     {
-        propertyNode.ParseField(schema, schemaFixedFields, null);
+        property.ParseField(schema, schemaFixedFields, null);
     }
     
     return schema;
