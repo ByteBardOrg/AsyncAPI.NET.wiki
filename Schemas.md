@@ -1,14 +1,15 @@
-AsyncAPI.Net supports 2 types of message payloads
+AsyncAPI.Net supports 3 types of message payloads:
 
-1. [Schema Object](https://v2.asyncapi.com/docs/reference/specification/v2.6.0#schemaObject)  
-2. [Avro 1.9.0](https://avro.apache.org/docs/1.9.0/spec.html#schemas)  
-3. Custom formats.
+1. [Schema Object](https://v2.asyncapi.com/docs/reference/specification/v2.6.0#schemaObject)
+2. [Avro 1.9.0](https://avro.apache.org/docs/1.9.0/spec.html#schemas)
+3. Custom formats
 
-The payload types are `AsyncApiJsonSchema` and `AsyncApiAvroSchema` respectively.  
-note that `AsyncApiJsonSchema` is implicitly convertable to `AsyncMultiFormatSchema`.
+The payload types are `AsyncApiJsonSchema` and `AsyncApiAvroSchema` respectively.
 
-JsonSchema
-===
+Note that `AsyncApiJsonSchema` is implicitly convertable to `AsyncMultiFormatSchema`.
+
+## JsonSchema
+
 ```csharp
 new AsyncApiJsonSchema()
 {
@@ -42,7 +43,7 @@ new AsyncApiJsonSchema()
                     {
                         ["property4"] = new AsyncApiJsonSchema
                         {
-                            Type = SchemaType.Boolean ,
+                            Type = SchemaType.Boolean,
                         },
                     },
                 },
@@ -63,11 +64,11 @@ new AsyncApiJsonSchema()
 };
 ```
 
-Avro
-==
-Due to the nature of the avro, the payload type has a helper method `bool TryGetAs<T>(out T schema)` to make the casting logic slightly easier on you.
+## Avro
 
-The Avro types are implemented through a common base class `AsyncApiAvroSchema` As avro supports adding custom properties to the schemas as "metadata", these when deserialized, will be added to the `Metadata` Dictionary which exists on all implemented Avro types
+Due to the nature of Avro, the payload type has a helper method `bool TryGetAs<T>(out T schema)` to make the casting logic slightly easier on you.
+
+The Avro types are implemented through a common base class `AsyncApiAvroSchema`. As Avro supports adding custom properties to the schemas as "metadata", these when deserialized, will be added to the `Metadata` dictionary which exists on all implemented Avro types.
 
 Supported types:
 
@@ -79,10 +80,62 @@ Supported types:
 * Array
 * Primitive
 * Field
+* Named type
 
 Note, all above types are prefixed "Avro" within the dotnet classes.
 
+### Named Types
+
+Avro named schemas can be referenced by name using `AvroNamedType`. This is separate from AsyncAPI `$ref`; Avro named references serialize as plain strings such as `"LongList"`, not as `$ref` objects.
+
+Named types are resolved using the Avro name and namespace rules. A named schema must be defined before it is referenced, following Avro's depth-first, left-to-right traversal rule. If a name cannot be resolved, validation reports an `AsyncApiValidatorWarning` instead of a validation error.
+
+Named references can also be used recursively and inside schemas such as arrays, unions, and map values.
+
+```csharp
+new AvroRecord
+{
+    Name = "LongList",
+    Fields = new List<AvroField>
+    {
+        new AvroField
+        {
+            Name = "value",
+            Type = AvroPrimitiveType.Long,
+        },
+        new AvroField
+        {
+            Name = "next",
+            Type = new AvroUnion
+            {
+                Types = new List<AsyncApiAvroSchema>
+                {
+                    AvroPrimitiveType.Null,
+                    new AvroNamedType
+                    {
+                        Name = "LongList",
+                    },
+                },
+            },
+        },
+    },
+};
+```
+
+`AvroMap.Values` accepts any `AsyncApiAvroSchema`, not only primitive types, so maps can use named schemas as values.
+
+```csharp
+new AvroMap
+{
+    Values = new AvroNamedType
+    {
+        Name = "Address",
+    },
+};
+```
+
 ## Usage
+
 ```csharp
 new AvroRecord
 {
@@ -156,7 +209,7 @@ new AvroRecord
             Name = "contact",
             Type = new AvroUnion
             {
-                Types = new List<AvroSchema>
+                Types = new List<AsyncApiAvroSchema>
                 {
                     AvroPrimitiveType.Null,
                     new AvroRecord
@@ -176,10 +229,10 @@ new AvroRecord
 };
 ```
 
-Custom formats
-===
+## Custom Formats
 
-You can define custom payloads/formats by implementing `ISchemaParser` and attaching it via to the readers settings
+You can define custom payloads/formats by implementing `ISchemaParser` and attaching it via to the readers settings.
+
 ```csharp
 var settings = new AsyncApiReaderSettings();
 settings.SchemaParserRegistry.RegisterParser(new CustomParser());
@@ -187,17 +240,19 @@ settings.SchemaParserRegistry.RegisterParser(new CustomParser());
 var reader = new AsyncApiStringReader(settings);
 ```
 
-There are a few moving parts that needs to align.
-Mainly you will need a model to hold the values and the parser itself.
-## The model
-**_Note: If you don't need to serialize the model (meaning only read, and not write it), you dont have to implement the `SerializeV` methods._**  
-The typed nature of AsyncAPI.NET us what sets it apart, so ofcourse you need to implement a model to hold the values.
+There are a few moving parts that needs to align. Mainly you will need a model to hold the values and the parser itself.
+
+### The Model
+
+**Note: If you don't need to serialize the model, meaning only read and not write it, you don't have to implement the `SerializeV` methods.**
+
+The typed nature of AsyncAPI.NET is what sets it apart, so of course you need to implement a model to hold the values.
 
 The following is an excerpt from the JSONSchema implementation.
-```csharp
-public class AsyncApiJsonSchema :  IAsyncApiSchema
-{
 
+```csharp
+public class AsyncApiJsonSchema : IAsyncApiSchema
+{
     public string Title { get; set; }
     public SchemaType? Type { get; set; }
     public ISet<string> Required { get; set; } = new HashSet<string>();
@@ -208,7 +263,6 @@ public class AsyncApiJsonSchema :  IAsyncApiSchema
     public IList<AsyncApiAny> Enum { get; set; } = new List<AsyncApiAny>();
     public AsyncApiAny Const { get; set; }
     public bool Nullable { get; set; }
-
 
     public void SerializeV2(IAsyncApiWriter writer)
     {
@@ -240,7 +294,7 @@ public class AsyncApiJsonSchema :  IAsyncApiSchema
                 writer.WriteOptionalCollection(AsyncApiConstants.Type, types.Select(t => t.GetDisplayName()), (w, s) => w.WriteValue(s));
             }
         }
-        
+
         // maximum
         writer.WriteOptionalProperty(AsyncApiConstants.Maximum, this.Maximum);
 
@@ -268,8 +322,9 @@ public class AsyncApiJsonSchema :  IAsyncApiSchema
 
 So basically. Define the properties. Define how they are serialized.
 
-## The parser
-Deserializers/Parsers in AsyncAPI.NET uses maps of fields that takes an `Action<T>` that tells it how to get the proper value out.
+### The Parser
+
+Deserializers/parsers in AsyncAPI.NET uses maps of fields that takes an `Action<T>` that tells it how to get the proper value out.
 You can see an example of this below (excerpt from the JsonSchemaDeserializer).
 
 ```csharp
@@ -315,14 +370,16 @@ private static readonly FixedFieldMap<AsyncApiJsonSchema> schemaFixedFields = ne
     },
 };
 ```
-You'll notice its all just field names from the schema and an Acton that takes the ParseNode and creates the proper structure depending on the type of property. There a extensions for maps, collections, scalars etc.
+
+You'll notice its all just field names from the schema and an action that takes the `ParseNode` and creates the proper structure depending on the type of property. There are extensions for maps, collections, scalars etc.
 
 The `ISchemaParser` defines 2 methods.
 
 1. `IAsyncApiSchema LoadSchema(ParseNode node)`
 2. `IEnumerable<string> SupportedFormats`
 
-The first should generally look something like this
+The first should generally look something like this:
+
 ```csharp
 public IAsyncApiSchema LoadSchema(ParseNode node)
 {
@@ -336,13 +393,13 @@ public IAsyncApiSchema LoadSchema(ParseNode node)
     {
         property.ParseField(schema, schemaFixedFields, null);
     }
-    
+
     return schema;
 }
 ```
 
-and the latter should simply be the list of formats that should resolve to this schema.
-For JsonSchema its looks like this
+The latter should simply be the list of formats that should resolve to this schema. For JsonSchema its looks like this:
+
 ```csharp
 public IEnumerable<string> SupportedFormats => new List<string>
 {
@@ -355,6 +412,5 @@ public IEnumerable<string> SupportedFormats => new List<string>
 ```
 
 And that is all you need to implement a custom schema parser.
-You can check out a full example in the following Unit Test
-https://github.com/ByteBardOrg/AsyncAPI.NET/blob/vnext/test/ByteBard.AsyncAPI.Tests/Models/CustomSchema_Should.cs
 
+You can check out a full example in the following Unit Test: https://github.com/ByteBardOrg/AsyncAPI.NET/blob/vnext/test/ByteBard.AsyncAPI.Tests/Models/CustomSchema_Should.cs
